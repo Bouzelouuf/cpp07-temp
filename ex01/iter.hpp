@@ -1,10 +1,26 @@
+#include <cstddef>
 #include <iostream>
+#include <string>
+
+
+template <typename T, typename F>
+void iter(T* array, std::size_t length, F f) {
+    if (!array) return;
+    for (std::size_t i = 0; i < length; ++i)
+        f(array[i]);
+}
+
 
 template <typename T>
-void iter(T *array, size_t length, void(*func)(T&))
-{
-    for (size_t i = 0; i < length; i++)
-    {
-        func(array[i]);
-    }
+void print(T const& value) {
+    std::cout << value << " ";
+}
+
+template <typename T>
+void addOne(T& value) {
+    value += 1;
+}
+
+inline void addExclamation(std::string& s) {
+    s += "!";
 }

@@ -1,73 +1,63 @@
 #ifndef ARRAY_HPP
 #define ARRAY_HPP
 
-#include <iostream>
+#include <stdexcept>
+#include <cstddef>
 
-template<typename T>
-class Array
-{
-    private:
-        T* _elements;
-        unsigned int _size;
+template <typename T>
+class Array {
+private:
+    T*             _data;
+    unsigned int   _size;
 
-    public:
-    Array(): _size(0), _elements(NULL)
-    {
-    };
+public:
+    Array() : _data(NULL), _size(0) {}
 
-    Array(unsigned int n): _size(n)
-    {
-        if (n == 0)
-            _elements = NULL;
-        else
-            _elements = new T[n];
+    Array(unsigned int n) : _data(NULL), _size(n) {
+        if (_size > 0)
+            _data = new T[_size]();
     }
 
-    Array(const Array &copy): _size(copy._size)
-    {
-        if (_size == 0)
-            _elements = NULL;
-        else
-            _elements = new T[_size];
-            for(unsigned int i = 0; i < copy._size ; i++)
-            {
-                _elements[i] = copy._elements[i];
-            }
-    };
-    Array &operator= (const Array &other)
-    {
-        if (this != &other)
-        {
-            delete [] _elements;
-            _size = other._size;
-            if (_size == 0)
-                _elements = (NULL);
-            _size = other._size;
-            else 
-            {
-                _elements = new T[other._size];
-                for (unsigned int i = 0 ; i < other._size ; i++)
-                {
-                    _elements[i] = other._elements[i];
-                }
-            }
+    Array(const Array& other) : _data(NULL), _size(other._size) {
+        if (_size > 0) {
+            _data = new T[_size];
+            for (unsigned int i = 0; i < _size; ++i)
+                _data[i] = other._data[i];
         }
-        return (*this);
     }
-    T &operator[](unsigned int index)
-    {
+
+    Array& operator=(const Array& other) {
+        if (this != &other) {
+            T* newData = NULL;
+            if (other._size > 0) {
+                newData = new T[other._size];
+                for (unsigned int i = 0; i < other._size; ++i)
+                    newData[i] = other._data[i];
+            }
+            delete [] _data;
+            _data = newData;
+            _size = other._size;
+        }
+        return *this;
+    }
+
+    ~Array() { delete [] _data; }
+
+    T& operator[](unsigned int index) {
         if (index >= _size)
-            throw std::exception();
-        return (_elements[index]);
-    };
-    virtual ~Array()
-    {
-        delete [] _elements;
+            throw std::out_of_range("index out of range");
+        return _data[index];
     }
-    unsigned int size()const
-    {
-        return (_size);
-    };
+
+    T const& operator[](unsigned int index) const {
+        if (index >= _size)
+            throw std::out_of_range("index out of range");
+        return _data[index];
+    }
+
+    unsigned int size() const {
+        return _size;
+    }
 };
 
 #endif
